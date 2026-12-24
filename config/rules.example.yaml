@@ -1,0 +1,52 @@
+# Fictional example. Copy to config/rules.yaml and adapt. Amounts are in euros.
+budget:
+  variable_monthly_eur: 340
+  fixed_charges:
+    - { name: Loyer, eur: 600 }
+  fixed_income: []
+  reserved:
+    - { name: Réserve, eur: 10000 }
+  expected_income: []
+manual_accounts:
+  - { name: Livret, eur: 1000, as_of: "2026-10-01" }
+category_budgets_eur:                # must add up to variable_monthly_eur
+  Courses: 150
+  Transport quotidien: 50
+  Restos et fast-food: 50
+  Abonnements et apps: 30
+  Plaisir libre: 60
+categories:                          # first match wins; patterns are regular expressions
+  - { name: Bourses, kind: income, patterns: ["VIREMENT ECOLE"] }
+  - { name: Logement, kind: fixed, patterns: ["RESIDENCES SERVIC"] }
+  - { name: Abonnements et apps, kind: variable, patterns: ["LIME\\*PRIME"] }
+  - { name: Transport quotidien, kind: variable, patterns: ["BOLT", "LIME"] }
+  - { name: Restos et fast-food, kind: variable, patterns: ["PIZZA"] }
+  - { name: Courses, kind: variable, patterns: ["ALDI"] }
+  - { name: Distributeurs, kind: leak, patterns: ["SELECTA"] }
+  - { name: Sorties et bars, kind: variable }
+  - { name: Plaisir libre, kind: variable }
+  - { name: Autre, kind: unclassified }
+merchants:
+  - { pattern: "BOLT", name: Bolt }
+  - { pattern: "LIME", name: Lime }
+leaks:
+  - { name: VTC, patterns: ["BOLT"], target_eur: 0 }
+thresholds:
+  gauge_warning_ratio: 0.70          # jauge orange
+  gauge_over_ratio: 1.00             # jauge rouge
+  low_balance_eur: 100
+  autonomy_warning_months: 3
+  vtc_weekly_rides: 3
+  vtc_weekly_eur: 40
+  micro_purchase_eur: 5
+  micro_purchases_monthly: 20
+  wishlist_min_eur: 15               # achat non essentiel → liste d'envies 24 h
+  wishlist_delay_hours: 24
+  burst_purchases: 3                 # rafale : 3 achats non essentiels…
+  burst_window_hours: 2              # …en 2 heures
+  max_notifications_per_day: 1       # sauf rafale
+savings:
+  rates_updated: "2026-08-01"
+  current_account_reserve_extra_eur: 100
+  order:
+    - { name: Livret A, rate: 0.017, cap_eur: 22950 }

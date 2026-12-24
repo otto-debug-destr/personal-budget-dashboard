@@ -1,0 +1,12 @@
+# Conseiller financier — HTTPS automatique (Let's Encrypt) devant l'app sur 127.0.0.1:8010
+budget.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8010
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}

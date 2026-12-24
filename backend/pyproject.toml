@@ -1,0 +1,21 @@
+[project]
+name = "conseiller-financier"
+version = "0.1.0"
+description = "Personal read-only budgeting assistant (LCL / CIC statements)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pyyaml>=6.0",
+    "pydantic>=2.7",
+    "python-multipart>=0.0.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false

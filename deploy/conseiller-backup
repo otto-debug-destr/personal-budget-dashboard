@@ -1,0 +1,36 @@
+#!/srv/conseiller/venv/bin/python
+"""Daily consistent snapshot of the budget database (SQLite online backup API).
+
+Keeps 30 days in /srv/conseiller/backups; the Mac pulls them every day.
+"""
+import datetime
+import pathlib
+import sqlite3
+import sys
+
+SRC = pathlib.Path("/srv/conseiller/data/finance.db")
+DEST = pathlib.Path("/srv/conseiller/backups")
+KEEP_DAYS = 30
+
+stamp = datetime.datetime.now().strftime("%Y-%m-%d")
+tmp = DEST / f".finance-{stamp}.db.tmp"
+final = DEST / f"finance-{stamp}.db"
+
+src = sqlite3.connect(SRC)  # WAL mode needs the -shm file, so not read-only
+dst = sqlite3.connect(tmp)
+src.backup(dst)
+src.close()
+check = dst.execute("PRAGMA integrity_check").fetchone()[0]
+count = dst.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
+dst.close()
+if check != "ok":
+    tmp.unlink()
+    sys.exit(f"integrity_check failed: {check}")
+tmp.replace(final)
+final.chmod(0o600)
+
+cutoff = datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)
+for old in DEST.glob("finance-*.db"):
+    if datetime.date.fromisoformat(old.stem.removeprefix("finance-")) < cutoff:
+        old.unlink()
+print(f"{final.name}: {count} transactions, integrity ok")

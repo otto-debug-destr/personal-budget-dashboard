@@ -1,0 +1,13 @@
+[Unit]
+Description=Sauvegarde quotidienne de la base du conseiller financier
+
+[Service]
+Type=oneshot
+User=conseiller
+Group=conseiller
+ExecStart=/usr/local/bin/conseiller-backup
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/conseiller/backups /srv/conseiller/data
